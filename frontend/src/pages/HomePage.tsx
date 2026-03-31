@@ -1,287 +1,142 @@
 import { Link } from "react-router-dom";
-import TiltCard from '../../components/reactbits/TiltCard';
-import GradientText from '../../components/reactbits/GradientText';
-import ScrollReveal from '../../components/reactbits/ScrollReveal';
-import ClickSpark from '../../components/reactbits/ClickSpark';
-import CountUp from '../../components/reactbits/CountUp';
-import SpotlightCard from '../../components/reactbits/SpotlightCard';
-import GlareHover from '../../components/reactbits/GlareHover';
-import Beams from '../../components/reactbits/Beams';
-import Particles from '../../components/reactbits/Particles';
-import ErrorBoundary from '../components/ErrorBoundary';
+
+const STEPS = [
+  {
+    title: "Send your first log",
+    body: "POST structured JSON to your API. Include serviceName, level, message, timestamp, and optional context.",
+    code: `POST /api/logs
+Content-Type: application/json
+x-api-key: YOUR_KEY   // if LOGBEACON_INGEST_API_KEY is set
+
+{
+  "serviceName": "checkout-service",
+  "level": "ERROR",
+  "message": "Payment timeout",
+  "timestamp": "2026-03-31T12:00:00.000Z",
+  "context": { "requestId": "req-abc" }
+}`,
+  },
+  {
+    title: "Explore and group",
+    body: "Open Logs to search and filter. Create an incident, then link rows to it from the dropdown on each log line.",
+  },
+  {
+    title: "Summarize (optional)",
+    body: "On an incident, use Summarize with AI when OPENAI_API_KEY is set on the server. Treat output as hints alongside raw logs.",
+  },
+];
 
 export default function HomePage() {
   return (
-    <div style={{ position: 'relative', minHeight: '100vh' }}>
-      <ErrorBoundary>
-        <Beams />
-      </ErrorBoundary>
-      <ErrorBoundary>
-        <Particles 
-          particleColors={['#667eea', '#764ba2', '#f093fb']}
-          particleCount={50}
-          speed={0.2}
-          className="particle-effect"
-        />
-      </ErrorBoundary>
-      <div style={{ position: 'relative', zIndex: 1 }}>
-        <div className="hero">
-          <GradientText
-            colors={["#667eea", "#764ba2", "#f093fb", "#4ecdc4"]}
-            animationSpeed={4}
-            showBorder={false}
-            className="hero-title"
-          >
+    <div className="landing-page">
+      <section className="landing-hero" aria-labelledby="landing-title">
+        <div className="landing-hero__inner">
+          <p className="landing-eyebrow">Observability · incidents · AI hints</p>
+          <h1 id="landing-title" className="landing-title">
             LogBeacon
-          </GradientText>
-          <p className="tagline-large">The next-generation logging & incident management platform</p>
-        <p className="description">
-          Transform your application monitoring with intelligent log aggregation, automated incident detection
-          and AI-powered insights. Built for modern engineering teams who demand reliability and speed.
+          </h1>
+          <p className="landing-tagline">A guiding light for your logs &amp; incidents</p>
+          <p className="landing-lede">
+            Centralize microservice logs, group them into incidents, and use optional AI summaries to debug faster.
+          </p>
+          <div className="landing-actions">
+            <Link to="/logs" className="btn">
+              Open logs
+            </Link>
+            <Link to="/ingest" className="btn secondary">
+              Send a log
+            </Link>
+            <a
+              className="btn secondary"
+              href="https://github.com"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section className="landing-section" aria-labelledby="features-heading">
+        <div className="landing-section__header">
+          <h2 id="features-heading" className="landing-h2">
+            What you get
+          </h2>
+          <p className="landing-sub">
+            Structured ingestion, incident grouping, and a small dashboard—ready to deploy.
+          </p>
+        </div>
+        <ul className="landing-features">
+          <li className="landing-card">
+            <h3>Central logs</h3>
+            <p>One API for JSON logs with service, level, message, time, and rich context.</p>
+          </li>
+          <li className="landing-card">
+            <h3>Incidents</h3>
+            <p>Turn noisy errors into a single incident with status and severity.</p>
+          </li>
+          <li className="landing-card">
+            <h3>AI summary</h3>
+            <p>Optional LLM summary on the server—keys never ship to the browser.</p>
+          </li>
+        </ul>
+      </section>
+
+      <section className="landing-section landing-section--panel" aria-labelledby="how-heading">
+        <div className="landing-section__header">
+          <h2 id="how-heading" className="landing-h2">
+            How it works
+          </h2>
+          <p className="landing-sub">Three steps from ingest to insight.</p>
+        </div>
+        <ol className="landing-steps">
+          {STEPS.map((step, i) => (
+            <li key={step.title} className="landing-step">
+              <span className="landing-step__num" aria-hidden>
+                {i + 1}
+              </span>
+              <div className="landing-step__body">
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
+                {step.code ? <pre className="landing-code">{step.code}</pre> : null}
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section className="landing-cta" aria-labelledby="cta-heading">
+        <h2 id="cta-heading" className="landing-h2 landing-h2--on-dark">
+          Ready to try it?
+        </h2>
+        <p className="landing-sub landing-sub--on-dark">
+          Deploy the API and UI, set DATABASE_URL and VITE_API_URL, then start sending logs.
         </p>
-        <div className="cta-buttons">
-          <ClickSpark>
-            <Link to="/logs" className="btn">Start Monitoring</Link>
-          </ClickSpark>
+        <div className="landing-actions landing-actions--center">
+          <Link to="/incidents" className="btn">
+            Open incidents
+          </Link>
+          <Link to="/logs" className="btn secondary">
+            Browse logs
+          </Link>
         </div>
-      </div>
+      </section>
 
-      <ScrollReveal scrollContainerRef={null}>
-        <div className="stats-section">
-          <div className="stats-grid">
-            <SpotlightCard className="stat-card">
-              <div className="stat-content">
-                <h3><CountUp from={0} to={1000000} duration={3} separator="," onStart={() => {}} onEnd={() => {}} />+</h3>
-                <p>Logs Processed Daily</p>
-              </div>
-            </SpotlightCard>
-            <SpotlightCard className="stat-card">
-              <div className="stat-content">
-                <h3><CountUp from={0} to={99.9} duration={3} onStart={() => {}} onEnd={() => {}} />%</h3>
-                <p>Uptime SLA</p>
-              </div>
-            </SpotlightCard>
-            <SpotlightCard className="stat-card">
-              <div className="stat-content">
-                <h3><CountUp from={0} to={50} duration={3} onStart={() => {}} onEnd={() => {}} />ms</h3>
-                <p>Average Response Time</p>
-              </div>
-            </SpotlightCard>
-            <SpotlightCard className="stat-card">
-              <div className="stat-content">
-                <h3><CountUp from={0} to={1000} duration={3} separator="," onStart={() => {}} onEnd={() => {}} />+</h3>
-                <p>Active Deployments</p>
-              </div>
-            </SpotlightCard>
+      <footer className="landing-footer">
+        <div className="landing-footer__grid">
+          <div>
+            <strong className="landing-footer__brand">LogBeacon</strong>
+            <p className="muted">React · Express · PostgreSQL · Prisma</p>
+          </div>
+          <div className="landing-footer__links">
+            <Link to="/logs">Logs</Link>
+            <Link to="/incidents">Incidents</Link>
+            <Link to="/ingest">Send log</Link>
           </div>
         </div>
-      </ScrollReveal>
-
-      <ScrollReveal scrollContainerRef={null}>
-        <div className="features">
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">📊</div>
-                <h3>Real-time Log Aggregation</h3>
-                <p>Collect and centralize logs from all your microservices with advanced filtering, search and real-time streaming capabilities.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">WebSocket</span>
-                  <span className="tech-tag">Streaming</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">🚨</div>
-                <h3>Smart Incident Management</h3>
-                <p>Automatically group related error logs into incidents. Track resolution progress with status updates and team collaboration.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">Auto-grouping</span>
-                  <span className="tech-tag">Real-time</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">🤖</div>
-                <h3>AI-Powered Insights</h3>
-                <p>Leverage OpenAI integration for automatic incident summaries, root cause analysis and actionable recommendations.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">OpenAI</span>
-                  <span className="tech-tag">ML Analysis</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">⚡</div>
-                <h3>High Performance</h3>
-                <p>Built with modern technologies for lightning-fast log ingestion, sub-second queries and scalable architecture.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">Optimized</span>
-                  <span className="tech-tag">Scalable</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">🔒</div>
-                <h3>Enterprise Security</h3>
-                <p>Role-based access control, audit logs and compliance-ready features for enterprise deployments.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">RBAC</span>
-                  <span className="tech-tag">SOC2</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-          <GlareHover>
-            <TiltCard>
-              <div className="feature-card enhanced">
-                <div className="feature-icon">🛠️</div>
-                <h3>Developer Experience</h3>
-                <p>RESTful APIs, comprehensive SDKs and developer-friendly tools for seamless integration.</p>
-                <div className="feature-tech">
-                  <span className="tech-tag">REST API</span>
-                  <span className="tech-tag">SDKs</span>
-                </div>
-              </div>
-            </TiltCard>
-          </GlareHover>
-        </div>
-      </ScrollReveal>
-
-      <ScrollReveal scrollContainerRef={null}>
-        <div className="testimonials-section">
-          <h2 className="section-title">Trusted by Modern Engineering Teams</h2>
-          <div className="testimonials-grid">
-            <SpotlightCard className="testimonial-card">
-              <div className="testimonial-content">
-                <div className="testimonial-text">
-                  "LogBeacon transformed our incident response time from hours to minutes. The AI summaries are game-changers."
-                </div>
-                <div className="testimonial-author">
-                  <div className="author-info">
-                    <h4>Sarah Chen</h4>
-                    <p>DevOps Lead @ TechCorp</p>
-                  </div>
-                </div>
-              </div>
-            </SpotlightCard>
-            <SpotlightCard className="testimonial-card">
-              <div className="testimonial-content">
-                <div className="testimonial-text">
-                  "Finally, a logging solution that just works. Real-time aggregation and smart incident grouping saved us countless hours."
-                </div>
-                <div className="testimonial-author">
-                  <div className="author-info">
-                    <h4>Michael Rodriguez</h4>
-                    <p>Senior SRE @ StartupXYZ</p>
-                  </div>
-                </div>
-              </div>
-            </SpotlightCard>
-            <SpotlightCard className="testimonial-card">
-              <div className="testimonial-content">
-                <div className="testimonial-text">
-                  "The developer experience is outstanding. Integration took minutes, not days. Best logging platform we've used."
-                </div>
-                <div className="testimonial-author">
-                  <div className="author-info">
-                    <h4>Emily Johnson</h4>
-                    <p>Backend Engineer @ CloudScale</p>
-                  </div>
-                </div>
-              </div>
-            </SpotlightCard>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <ScrollReveal scrollContainerRef={null}>
-        <div className="integrations-section">
-          <h2 className="section-title">Seamless Integrations</h2>
-          <p className="section-subtitle">Works perfectly with your favorite tools and frameworks</p>
-          <div className="integrations-grid">
-            <div className="integration-item">
-              <div className="integration-icon">⚛️</div>
-              <span>React</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🟢</div>
-              <span>Node.js</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🐍</div>
-              <span>Python</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">☕</div>
-              <span>Java</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🐹</div>
-              <span>Go</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🦀</div>
-              <span>Rust</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🐳</div>
-              <span>Docker</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">☸️</div>
-              <span>Kubernetes</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🔧</div>
-              <span>Express</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🚀</div>
-              <span>FastAPI</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">🍃</div>
-              <span>Spring Boot</span>
-            </div>
-            <div className="integration-item">
-              <div className="integration-icon">📊</div>
-              <span>Grafana</span>
-            </div>
-          </div>
-        </div>
-      </ScrollReveal>
-
-      <ScrollReveal scrollContainerRef={null}>
-        <div className="getting-started card">
-          <h2>Quick Start</h2>
-          <ol>
-            <li><strong>Send your first log:</strong> Use the <Link to="/ingest">Send log</Link> form or POST to <code>/api/logs</code> from your application</li>
-            <li><strong>Explore logs:</strong> Browse and filter your <Link to="/logs">logs</Link> with advanced search and real-time updates</li>
-            <li><strong>Manage incidents:</strong> Create incidents and link related logs from the <Link to="/incidents">Incidents</Link> dashboard</li>
-            <li><strong>Get AI insights:</strong> Enable OpenAI integration for automatic incident analysis and summaries</li>
-          </ol>
-          <div style={{ marginTop: '2rem', padding: '1rem', background: 'var(--accent-light)', borderRadius: '8px' }}>
-            <p style={{ margin: 0, fontSize: '0.9rem', color: 'var(--text)' }}>
-              <strong>Pro tip:</strong> LogBeacon works great with popular frameworks like Express, FastAPI, Spring Boot and more!
-            </p>
-          </div>
-        </div>
-      </ScrollReveal>
-      </div>
+        <p className="landing-footer__copy muted">&copy; {new Date().getFullYear()} LogBeacon</p>
+      </footer>
     </div>
-
   );
 }
