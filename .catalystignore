@@ -1,0 +1,59 @@
+# Zoho Catalyst Ignore File
+# Files and directories that should not be deployed
+
+# Git
+.git/
+.gitignore
+
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment files (use dashboard for secrets)
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
+.DS_Store
+*.log
+
+# Testing
+coverage/
+.nyc_output/
+
+# Package manager locks (optional - set per team preference)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# Prisma
+prisma/dev.db
+prisma/dev.db-journal
+.prisma/
+
+# Old deployment configs
+render.yaml
+vercel.json
+Dockerfile
+docker-compose.yml
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# OS files
+Thumbs.db
+*.bak

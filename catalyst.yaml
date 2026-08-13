@@ -1,0 +1,92 @@
+# Zoho Catalyst - LogBeacon Project Configuration
+# This configuration defines both frontend and backend services for deployment
+
+version: "1.0"
+project: "logbeacon"
+
+services:
+  # Backend API Service
+  - name: logbeacon-api
+    type: nodejs
+    runtime: node20
+    path: ./backend
+    buildCommand: npm install && npm run build
+    startCommand: npx prisma migrate deploy && npm start
+    port: 3000
+    environment:
+      NODE_ENV: production
+      NODE_VERSION: "20"
+      # Database URL should be set in Zoho Catalyst dashboard
+      DATABASE_URL: ${DATABASE_URL}
+      # CORS configuration
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+      # Optional: OpenAI API Key
+      OPENAI_API_KEY: ${OPENAI_API_KEY:optional}
+    # Resource allocation
+    resources:
+      memory: 512Mi
+      cpu: 0.5
+
+  # Frontend Static Site
+  - name: logbeacon-web
+    type: static
+    path: ./frontend
+    buildCommand: npm install && npm run build
+    buildOutput: dist
+    # Static site serving configuration
+    routing:
+      # Rewrite all routes to index.html for SPA routing
+      - source: "/*"
+        destination: "/index.html"
+        statusCode: 200
+    environment:
+      VITE_API_URL: ${API_URL}
+
+# Environment variables configuration
+environmentVariables:
+  # Backend environment variables
+  - name: DATABASE_URL
+    scope: logbeacon-api
+    secret: true
+  - name: FRONTEND_ORIGIN
+    scope: logbeacon-api
+    default: "https://logbeacon-web-*.catalyst.zoho.com"
+  - name: OPENAI_API_KEY
+    scope: logbeacon-api
+    secret: true
+    optional: true
+  - name: NODE_ENV
+    scope: logbeacon-api
+    default: "production"
+
+  # Frontend environment variables
+  - name: VITE_API_URL
+    scope: logbeacon-web
+    default: "https://logbeacon-api-*.catalyst.zoho.com/api"
+
+# Deployment settings
+deployment:
+  # Auto-deploy on git push to main branch
+  autoDeployBranch: main
+  # Keep 3 previous versions for rollback
+  keepVersions: 3
+  # Build timeout in minutes
+  buildTimeout: 30
+  # Deployment timeout in minutes
+  deployTimeout: 15
+
+# Health check configuration
+healthCheck:
+  - service: logbeacon-api
+    path: /api/health
+    interval: 30
+    timeout: 5
+    unhealthyThreshold: 3
+    healthyThreshold: 2
+
+# Logging configuration
+logging:
+  - service: logbeacon-api
+    level: info
+  - service: logbeacon-web
+    level: info
