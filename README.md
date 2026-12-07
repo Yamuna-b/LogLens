@@ -179,6 +179,6 @@ curl -X POST http://localhost:3000/api/logs \
 | --- | --- | --- |
 | Database | Neon / Supabase / Render PostgreSQL | Set `DATABASE_URL` |
 | Redis | Upstash / Render Redis | Set `REDIS_URL` (`rediss://...` for Upstash TLS) |
-| Backend | Render (`render.yaml`) | Root: `backend` · Build: `npm install && npm run build` · Start: `npx prisma migrate deploy && npm start` · Health: `/api/health` |
+| Backend | Render (`render.yaml`) | Root: `backend` · Build: `npm install --include=dev && npm run build` · Start: `npx prisma migrate deploy && npm start` · Health: `/api/health` |
 | Frontend | Vercel (`frontend/vercel.json`) | Root: `frontend` · Build: `npm run build` · Output: `dist` · Env: `VITE_API_URL=https://your-api.onrender.com` |
 | CI/CD | GitHub Actions (`.github/workflows/ci.yml`) | Runs backend Vitest + `tsc`, frontend `tsc` + Vite build, and Trivy `CRITICAL` filesystem scan |
