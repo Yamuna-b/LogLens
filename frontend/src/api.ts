@@ -23,7 +23,7 @@ export const http = axios.create({
   headers: {
     Accept: "application/json",
   },
-  timeout: 15_000,
+  timeout: 65_000,
 });
 
 http.interceptors.request.use((config) => {
