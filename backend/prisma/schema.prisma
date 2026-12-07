@@ -26,6 +26,20 @@ enum Severity {
   P3
 }
 
+enum UserRole {
+  ENGINEER
+  GUEST
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(ENGINEER)
+  createdAt    DateTime @default(now())
+}
+
 model LogEvent {
   id          String    @id @default(cuid())
   serviceName String

@@ -1,88 +1,59 @@
 import { Router } from "express";
-import { z } from "zod";
 import type { Prisma } from "@prisma/client";
-import { prisma } from "../prisma.js";
 import { LogLevel } from "@prisma/client";
+import { prisma } from "../prisma.js";
+import { logIngestTotal } from "../metrics.js";
+import { rateLimit } from "../rateLimit.js";
+import { buildLogWhere, createLogSchema, logsQuerySchema, patchLogSchema } from "../schemas/logs.js";
 
 export const logsRouter = Router();
 
-const logLevelEnum = z.enum(["INFO", "WARN", "ERROR"]);
+const ingestWindow = Number(process.env.RATE_LIMIT_INGEST_WINDOW_SEC) || 60;
+const ingestMax = Number(process.env.RATE_LIMIT_INGEST_MAX) || 60;
 
-const createLogSchema = z.object({
-  serviceName: z.string().min(1).max(256),
-  level: logLevelEnum,
-  message: z.string().min(1).max(16_000),
-  timestamp: z.string().datetime(),
-  context: z.record(z.string(), z.unknown()).optional(),
-});
+logsRouter.post(
+  "/",
+  rateLimit({ windowSec: ingestWindow, max: ingestMax, bucket: "ingest" }),
+  async (req, res, next) => {
+    try {
+      const requiredKey = process.env.LOGLENS_INGEST_API_KEY;
+      if (requiredKey && req.header("x-api-key") !== requiredKey) {
+        res.status(401).json({ error: "Missing or invalid API key" });
+        return;
+      }
 
-logsRouter.post("/", async (req, res, next) => {
-  try {
-    const requiredKey = process.env.LOGBEACON_INGEST_API_KEY;
-    if (requiredKey && req.header("x-api-key") !== requiredKey) {
-      res.status(401).json({ error: "Missing or invalid API key" });
-      return;
+      const parsed = createLogSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({ error: parsed.error.flatten() });
+        return;
+      }
+      const { serviceName, level, message, timestamp, context } = parsed.data;
+      const log = await prisma.logEvent.create({
+        data: {
+          serviceName,
+          level: level as LogLevel,
+          message,
+          timestamp: new Date(timestamp),
+          context: (context ?? {}) as Prisma.InputJsonValue,
+        },
+      });
+      logIngestTotal.inc({ level });
+      res.status(201).json(log);
+    } catch (e) {
+      next(e);
     }
-
-    const parsed = createLogSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.flatten() });
-      return;
-    }
-    const { serviceName, level, message, timestamp, context } = parsed.data;
-    const log = await prisma.logEvent.create({
-      data: {
-        serviceName,
-        level: level as LogLevel,
-        message,
-        timestamp: new Date(timestamp),
-        context: (context ?? {}) as Prisma.InputJsonValue,
-      },
-    });
-    res.status(201).json(log);
-  } catch (e) {
-    next(e);
   }
-});
+);
 
 logsRouter.get("/", async (req, res, next) => {
   try {
-    const querySchema = z.object({
-      serviceName: z.string().optional(),
-      level: logLevelEnum.optional(),
-      from: z.string().optional(),
-      to: z.string().optional(),
-      search: z.string().max(500).optional(),
-      incidentId: z.string().optional(),
-      page: z.coerce.number().int().min(1).default(1),
-      pageSize: z.coerce.number().int().min(1).max(100).default(20),
-    });
-    const parsed = querySchema.safeParse(req.query);
+    const parsed = logsQuerySchema.safeParse(req.query);
     if (!parsed.success) {
       res.status(400).json({ error: parsed.error.flatten() });
       return;
     }
     const query = parsed.data;
-
-    const where: Prisma.LogEventWhereInput = {};
-    if (query.serviceName) where.serviceName = query.serviceName;
-    if (query.level) where.level = query.level as LogLevel;
-    if (query.incidentId) where.incidentId = query.incidentId;
-    if (query.from || query.to) {
-      where.timestamp = {};
-      if (query.from) {
-        const d = new Date(query.from);
-        if (!Number.isNaN(d.getTime())) where.timestamp.gte = d;
-      }
-      if (query.to) {
-        const d = new Date(query.to);
-        if (!Number.isNaN(d.getTime())) where.timestamp.lte = d;
-      }
-    }
-    if (query.search?.trim()) {
-      where.message = { contains: query.search.trim(), mode: "insensitive" };
-    }
-
+    const where = buildLogWhere(query);
     const skip = (query.page - 1) * query.pageSize;
 
     const [total, data] = await Promise.all([
@@ -92,6 +63,11 @@ logsRouter.get("/", async (req, res, next) => {
         orderBy: { timestamp: "desc" },
         skip,
         take: query.pageSize,
+        include: {
+          incident: {
+            select: { id: true, title: true, severity: true, status: true },
+          },
+        },
       }),
     ]);
 
@@ -104,10 +80,6 @@ logsRouter.get("/", async (req, res, next) => {
   } catch (e) {
     next(e);
   }
-});
-
-const patchLogSchema = z.object({
-  incidentId: z.string().nullable(),
 });
 
 logsRouter.patch("/:id", async (req, res, next) => {
