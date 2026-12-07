@@ -10,7 +10,7 @@ Structured log ingestion, filtering, and incident triage platform built with **T
 
 ## Live Demo & Guest Access
 
-Evaluators and recruiters can test every workflow immediately with zero setup:
+Try the full workflow directly in the browser without any local setup:
 
 1. **Instant Sign-In (`/`):**
    - Click **Continue as Guest SRE** (`POST /api/auth/guest`) for 1-click access as `guest@loglens.dev`, **or**
