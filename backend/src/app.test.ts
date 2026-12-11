@@ -35,7 +35,7 @@ vi.mock("./redis.js", () => ({
   pingRedis: async () => "skipped" as const,
 }));
 
-const { createApp } = await import("./app.js");
+const { createApp, parseAllowedOrigins } = await import("./app.js");
 const { resetMemoryCounters } = await import("./rateLimit.js");
 const { hashPassword } = await import("./auth.js");
 
@@ -273,5 +273,14 @@ describe("LogLens HTTP API", () => {
     });
     expect(meRes.status).toBe(200);
     expect(await meRes.json()).toMatchObject({ user: { email: "guest@loglens.dev" } });
+  });
+
+  it("parseAllowedOrigins normalizes trailing slashes, quotes, and whitespace", () => {
+    expect(parseAllowedOrigins(undefined)).toBe(true);
+    expect(parseAllowedOrigins("  ")).toBe(true);
+    expect(parseAllowedOrigins(' "https://log-lens-umber.vercel.app/" , https://loglens.vercel.app ')).toEqual([
+      "https://log-lens-umber.vercel.app",
+      "https://loglens.vercel.app",
+    ]);
   });
 });

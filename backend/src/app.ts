@@ -10,14 +10,22 @@ import { register, httpRequestsTotal, httpRequestDuration } from "./metrics.js";
 import { log } from "./logger.js";
 import { rateLimit } from "./rateLimit.js";
 
+export function parseAllowedOrigins(raw?: string): string[] | true {
+  if (!raw?.trim()) return true;
+  const list = raw
+    .split(",")
+    .map((s) => s.trim().replace(/^["']|["']$/g, "").replace(/\/+$/, ""))
+    .filter(Boolean);
+  return list.length > 0 ? list : true;
+}
+
 export function createApp() {
   const app = express();
   app.set("trust proxy", 1);
 
-  const allowed = process.env.FRONTEND_ORIGIN;
   app.use(
     cors({
-      origin: allowed ? allowed.split(",").map((s) => s.trim()) : true,
+      origin: parseAllowedOrigins(process.env.FRONTEND_ORIGIN),
       credentials: true,
       exposedHeaders: ["X-RateLimit-Limit", "X-RateLimit-Remaining", "Retry-After"],
     })

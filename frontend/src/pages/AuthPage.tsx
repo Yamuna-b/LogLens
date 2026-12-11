@@ -26,11 +26,32 @@ export default function AuthPage({
   const [guestLoading, setGuestLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [waking, setWaking] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    const wakeTimer = setTimeout(() => {
+      if (active) setWaking(true);
+    }, 2500);
+
     apiRequest<HealthResponse>("/api/health")
-      .then(setHealth)
-      .catch(() => setHealth({ ok: false, service: "loglens" }));
+      .then((res) => {
+        if (!active) return;
+        clearTimeout(wakeTimer);
+        setWaking(false);
+        setHealth(res);
+      })
+      .catch(() => {
+        if (!active) return;
+        clearTimeout(wakeTimer);
+        setWaking(false);
+        setHealth({ ok: false, service: "loglens" });
+      });
+
+    return () => {
+      active = false;
+      clearTimeout(wakeTimer);
+    };
   }, []);
 
   function switchMode(next: "login" | "register") {
@@ -112,7 +133,13 @@ export default function AuthPage({
                   !health ? "bg-slate-500" : health.ok ? "bg-emerald-400" : "bg-red-400"
                 }`}
               />
-              {!health ? "probing api" : health.ok ? `api up · db:${health.checks?.db}` : "api offline"}
+              {!health
+                ? waking
+                  ? "waking api (~40s)..."
+                  : "probing api"
+                : health.ok
+                  ? `api up · db:${health.checks?.db}`
+                  : "api offline"}
             </span>
           </div>
 
